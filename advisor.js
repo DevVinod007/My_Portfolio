@@ -162,6 +162,7 @@ function createAdvisor(services, faq, contact) {
     if (has('about') && !has('overview')) {
       return respond('I’m Arcstratum’s automated project assistant. Rajan Vinod S runs the studio and works directly with clients on websites, apps and business software.',welcome);
     }
+    if (/\b(support (email|address|team)|email support|customer support email|contact support|existing project support)\b/.test(q)) return respond(faq[4], [], 'support');
     if (has('contact') && (!found.some(id=>ids.includes(id)) || /\b(phone number|speak|talk to|human|contact you|call me)\b/.test(q))) return connect();
     if (has('examples')) {
       return respond('Try the café checkout and sales pipeline in Solutions. Both use sample data. For examples of previous work, ask Rajan about your industry.', ['Talk to Rajan'], 'examples');
@@ -173,7 +174,7 @@ function createAdvisor(services, faq, contact) {
       return respond('We build websites, web apps and mobile apps for Android and iOS. We can also add AI features such as chat assistants and document search to your software.');
     }
     if (has('process')) return respond('First, we agree on scope, timing and a quote. You review a prototype, then test working versions before launch. We include 30 days of free support afterwards.',next);
-    if (has('support')) return respond(faq[4],['How do we start?', 'Talk to Rajan']);
+    if (has('support')) return respond(faq[4],['Talk to Rajan'], 'support');
     if (has('mvp')) return respond(faq[3]);
     if (has('overview') && !has('price') && !has('time') && !has('quote') && !found.some(id=>ids.includes(id))) {
       return respond('We build websites, mobile and web apps, billing and POS tools, CRM, ERP and online stores. We also add AI assistants and automate work across your existing tools. What would you like to do?', ['Sell online','Manage inventory','Track leads','Automate billing']);

@@ -136,6 +136,7 @@
   }
   function choices(response) {
     suggestions.replaceChildren();
+    if (response.action === 'support') link('Email support','#support-email');
     if (response.action === 'contact') {
       link('WhatsApp ↗','#whatsapp');
       link('Email Rajan','#email');

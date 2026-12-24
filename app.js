@@ -35,6 +35,7 @@
   const sections = links.map(link => one(link.hash));
   let activeSection;
   function highlightSection() {
+    document.body.classList.toggle('scrolled', scrollY > 32);
     const current = sections.findIndex(section => {
       const box = section.getBoundingClientRect();
       return box.top < innerHeight*.4 && box.bottom >= innerHeight*.4;
@@ -50,16 +51,43 @@
   window.addEventListener('resize', highlightSection);
   highlightSection();
 
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const entrances = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entrances.unobserve(entry.target);
+        entry.target.classList.add('reveal');
+      }
+    });
+    all('.tech li, .service, .steps li, .workbench, .contact-info, #brief').forEach(node => entrances.observe(node));
+  }
+
   const dialog = one('#service-dialog');
+  let opening;
   const service = one('#service');
-  all('[data-service]').forEach(button => {
+  all('[data-service], [data-platform]').forEach(button => {
     button.addEventListener('click', () => {
-      const card = button.closest('article');
-      one('#service-name').textContent = button.textContent.trim();
-      one('.service-icon',dialog).replaceChildren(one('.service-icon svg',card).cloneNode(true));
+      const offer = button.dataset.service ?? button.dataset.platform;
+      const card = one('[data-service="' + offer + '"]').closest('article');
+      const label = button.textContent.trim();
+      one('#service-name').textContent = button.dataset.platform && offer === '1'
+        ? label + ' apps' : one('[data-service]',card).textContent.trim();
+      one('.service-icon',dialog).replaceChildren(one('svg',button.dataset.platform ? button : card).cloneNode(true));
       one('.features',dialog).replaceChildren(one('template',card).content.cloneNode(true));
-      dialog.dataset.offer = button.dataset.service;
+      dialog.dataset.offer = offer;
+      opening?.cancel();
       dialog.showModal();
+      dialog.scrollTop = 0;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && dialog.animate) {
+        const from = button.getBoundingClientRect();
+        const to = dialog.getBoundingClientRect();
+        const x = from.left + from.width/2 - to.left - to.width/2;
+        const y = from.top + from.height/2 - to.top - to.height/2;
+        opening = dialog.animate([
+          {transform:'translate('+x+'px,'+y+'px) scale(.24)',opacity:0},
+          {transform:'translate(0,0) scale(1)',opacity:1}
+        ], {duration:440,easing:'cubic-bezier(.2,.9,.24,1.08)'});
+      }
     });
   });
   one('.close',dialog).addEventListener('click', () => dialog.close());
@@ -148,7 +176,7 @@
     } else {
       const subject = encodeURIComponent('Project enquiry — ' + type + ' — ' + name);
       location.href = one('#email').href + '?subject=' + subject + '&body=' + text;
-      status.textContent = 'Send the draft in your email app. If it didn’t open, email Vinod8797@gmail.com or try WhatsApp.';
+      status.textContent = 'Send the draft in your email app. If it didn’t open, email ' + one('#email').textContent.trim() + ' or try WhatsApp.';
     }
   });
 })();
