@@ -4,6 +4,76 @@
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   one('#year').textContent = new Date().getFullYear();
 
+  const preview = one('.showcase');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scenes = all('.scene', preview);
+  const controls = one('.demo-controls', preview);
+  const playback = one('.playback', controls);
+  const revenue = one('#revenue');
+  let current = 0, paused = false;
+  let frame, timer;
+  const dots = scenes.map((scene, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label','Show ' + scene.dataset.name);
+    dot.addEventListener('click', () => show(i));
+    controls.append(dot);
+    return dot;
+  });
+
+  function show(index) {
+    current = index;
+    scenes.forEach((scene,i) => {
+      scene.hidden = i !== index;
+      dots[i].setAttribute('aria-pressed',String(i === index));
+    });
+    one('.demo-name',controls).textContent = scenes[index].dataset.name;
+    revenue.textContent = '84,500';
+    syncPlayback();
+  }
+  function syncPlayback() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    const running = !paused && !document.hidden;
+    preview.classList.toggle('playing', !paused && !motion.matches);
+    preview.classList.toggle('suspended', !running);
+    playback.setAttribute('aria-label',paused ? 'Play demos' : 'Pause demos');
+    one('use',playback).setAttribute('href',paused ? '#i-play' : '#i-pause');
+    if (!running) return;
+    // Slide timing is independent of 3D effects and browser frame rate.
+    timer = setTimeout(() => show((current + 1) % scenes.length), 4500);
+    if (current === 0 && !motion.matches) {
+      const start = performance.now();
+      function count(now) {
+        const progress = Math.min(1, Math.max(0,(now - start - 650)/1200));
+        revenue.textContent = (82000 + Math.round(2500*progress)).toLocaleString('en-IN');
+        if (progress < 1) frame = requestAnimationFrame(count);
+      }
+      frame = requestAnimationFrame(count);
+    }
+  }
+  playback.addEventListener('click', () => {
+    paused = !paused;
+    show(current);
+  });
+  document.addEventListener('visibilitychange',syncPlayback);
+  motion.addEventListener?.('change', () => {
+    resetView();
+    show(current);
+  });
+  function resetView() {
+    preview.style.removeProperty('--yaw');
+    preview.style.removeProperty('--pitch');
+  }
+  preview.addEventListener('pointermove', event => {
+    if (motion.matches || paused || event.pointerType === 'touch') return;
+    const rect = preview.getBoundingClientRect();
+    preview.style.setProperty('--yaw', ((event.clientX - rect.left) / rect.width - .5) * 14 + 'deg');
+    preview.style.setProperty('--pitch', (.5 - (event.clientY - rect.top) / rect.height) * 10 + 'deg');
+  });
+  preview.addEventListener('pointerleave', resetView);
+  show(0);
+
   // The compact navigation closes on selection, outside click, or Escape.
   const nav = one('#nav');
   const menu = one('#menu');

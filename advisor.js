@@ -165,7 +165,7 @@ function createAdvisor(services, faq, contact) {
     if (/\b(support (email|address|team)|email support|customer support email|contact support|existing project support)\b/.test(q)) return respond(faq[4], [], 'support');
     if (has('contact') && (!found.some(id=>ids.includes(id)) || /\b(phone number|speak|talk to|human|contact you|call me)\b/.test(q))) return connect();
     if (has('examples')) {
-      return respond('Try the café checkout and sales pipeline in Solutions. Both use sample data. For examples of previous work, ask Rajan about your industry.', ['Talk to Rajan'], 'examples');
+      return respond('Try adding an item at the café checkout or closing a deal in the sales pipeline. Both demos use sample data. For examples of previous work, ask Rajan about your industry.', ['Talk to Rajan'], 'examples');
     }
     if (has('stack') && !has('price')) {
       if (/\b(stack|languages?|frameworks?|react|python|node js|figma|next js|claude)\b/.test(q)) {
@@ -173,7 +173,7 @@ function createAdvisor(services, faq, contact) {
       }
       return respond('We build websites, web apps and mobile apps for Android and iOS. We can also add AI features such as chat assistants and document search to your software.');
     }
-    if (has('process')) return respond('First, we agree on scope, timing and a quote. You review a prototype, then test working versions before launch. We include 30 days of free support afterwards.',next);
+    if (has('process')) return respond('First, we agree on scope, timing and a quote. You review a prototype, then test working versions before launch. We agree on support and maintenance before launch.',next);
     if (has('support')) return respond(faq[4],['Talk to Rajan'], 'support');
     if (has('mvp')) return respond(faq[3]);
     if (has('overview') && !has('price') && !has('time') && !has('quote') && !found.some(id=>ids.includes(id))) {
@@ -196,11 +196,11 @@ function createAdvisor(services, faq, contact) {
     const name = service?.name;
     if (has('quote') && !has('price') && !has('time')) {
       const line = service ? 'For ' + name + ', include the features you need and who will use them.' : 'Tell Rajan what you want to build, who will use it and when you need it.';
-      return respond(line + ' You’ll get a free quote within 24 hours of sending your brief. You can review it before sending.', [], 'brief');
+      return respond(line + ' You can review your draft in email or WhatsApp before sending it to Rajan for a free quote.', [], 'brief');
     }
     if (has('price') || has('time')) {
       const answer = [];
-      if (has('price')) answer.push((name ? name + ' pricing depends on the features and integrations you need.' : 'Pricing depends on the scope and integrations.') + ' Send a brief for a free quote within 24 hours.');
+      if (has('price')) answer.push((name ? name + ' pricing depends on the features and integrations you need.' : 'Pricing depends on the scope and integrations.') + ' Tell us what you need for a free quote.');
       if (has('time')) answer.push(name ? 'The delivery date for ' + name + ' depends on scope. Rajan will confirm milestones and review dates after looking at your requirements.' : faq[1]);
       return respond(answer.join(' '), has('time') ? ['What about support?'] : ['How long will it take?'], 'brief');
     }
